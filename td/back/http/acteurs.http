@@ -1,13 +1,17 @@
-### Liste des acteurs
+### Liste des acteurs (paginée, 20 par défaut)
 GET http://localhost:8080/acteurs
+Accept: application/json
+
+### Liste des acteurs : 1re page de 10, triée par nom
+GET http://localhost:8080/acteurs?page=0&size=10&sort=nom,asc
 Accept: application/json
 
 ### Acteur identifié par son identifiant
 GET http://localhost:8080/acteurs/1
 Accept: application/json
 
-### Film d'un acteur identifié par son identifiant
-GET http://localhost:8080/acteurs/1/films
+### Acteur avec ses films en un seul appel
+GET http://localhost:8080/acteurs/1/details
 Accept: application/json
 
 ### Création — réponse attendue : 201 Created avec en-tête Location

@@ -29,4 +29,8 @@ dependencies {
     implementation 'org.springframework.boot:spring-boot-starter-webmvc'
     implementation 'org.springframework.boot:spring-boot-starter-data-jpa'
     runtimeOnly 'org.postgresql:postgresql'
+    // Éco-conception (cours 2 « Observer : mesurer avant de décider ») :
+    // Actuator donne les métriques de l'appli (temps de réponse des routes, RAM,
+    // CPU, connexions à la base). Elles ne sont exposées qu'avec le profil "mesure".
+    implementation 'org.springframework.boot:spring-boot-starter-actuator'
 }

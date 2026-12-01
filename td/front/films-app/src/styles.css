@@ -1,1 +1,9 @@
 /* You can add global styles to this file, and also import other style files */
+
+/* Éco-conception (cours 2, « réduire les ressources » : mode sombre).
+   Le thème suit le réglage clair/sombre du système. Sur un écran OLED, des
+   pixels sombres consomment moins d'énergie. color-scheme adapte aussi le fond,
+   le texte, les champs et les boutons du navigateur, sans CSS en plus. */
+:root {
+  color-scheme: light dark;
+}

@@ -1,0 +1,86 @@
+package org.polytech.spring;
+import java.util.List;
+
+import org.springframework.stereotype.Service;
+import org.springframework.util.ObjectUtils;
+
+import jakarta.transaction.Transactional;
+
+@Service
+public class FilmService {
+
+    private final FilmRepository repository;
+    private final ActeurRepository acteurRepository;
+
+    public FilmService(FilmRepository r, ActeurRepository a) {
+        this.repository = r;
+        this.acteurRepository = a;
+
+    }
+
+    public FilmDto addFilm(FilmCreationDto body){
+        Film film = new Film();
+        if(body.titre()==null || body.dateSortie()==null || body.realisateur()==null || body.genre()==null)
+        {
+            throw new FilmCreationException();
+        }
+        film.setTitre(body.titre());
+        film.setDateSortie(body.dateSortie());
+        film.setRealisateur(body.realisateur());
+        film.setGenre(body.genre());
+        repository.save(film);
+        return FilmMapper.toDto(film);
+    }
+
+    public FilmDto updateFilm(long id, FilmDto body){
+        Film film = repository.findById(id);
+        if (film == null) throw new FilmNotFoundException();
+        film.setTitre(body.titre());
+        film.setDateSortie(body.dateSortie());
+        film.setRealisateur(body.realisateur());
+        film.setGenre(body.genre());
+        repository.save(film);
+        return FilmMapper.toDto(film);
+    }
+
+    public void removeFilm(long id){
+        Film film = repository.findById(id);
+        if (film == null) throw new FilmNotFoundException();
+        repository.delete(film);
+    }
+
+    @Transactional 
+    public List<FilmDto> findAll(){
+        return repository.findAll().stream().map(FilmMapper::toDto).toList();
+    }
+
+    @Transactional 
+    public FilmDto findById(long id){
+        Film film = repository.findById(id);
+        if (film == null) throw new FilmNotFoundException();
+        return FilmMapper.toDto(film);
+    }
+    
+    public List<ActeurDto> findActeursByFilmId(long id){
+        long searchId = ObjectUtils.isEmpty(id) ? 0 : id;
+        return repository.findActeursByFilmId(searchId).stream().map(ActeurMapper::toDto).toList();
+    }
+
+    @Transactional
+    public void addActeurInFilm(long idFilm, long idActeur) {
+        Film film = repository.findById(idFilm);
+        Acteur acteur = acteurRepository.findById(idActeur);
+        if (film == null || acteur == null) throw new FilmNotFoundException();
+        film.getActeurs().add(acteur);
+        repository.save(film);
+    }
+
+    @Transactional
+    public void removeActeur(long idFilm, long idActeur) {
+        Film film = repository.findById(idFilm);
+        Acteur acteur = acteurRepository.findById(idActeur);
+        if (film == null || acteur == null) throw new FilmNotFoundException();
+        film.getActeurs().remove(acteur);
+        repository.save(film);  
+    }
+}

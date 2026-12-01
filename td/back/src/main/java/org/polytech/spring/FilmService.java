@@ -1,10 +1,9 @@
 package org.polytech.spring;
-import java.util.List;
 
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
-import org.springframework.util.ObjectUtils;
-
-import jakarta.transaction.Transactional;
+import org.springframework.transaction.annotation.Transactional;
 
 @Service
 public class FilmService {
@@ -32,9 +31,11 @@ public class FilmService {
         return FilmMapper.toDto(film);
     }
 
+    // Éco-conception : transactionnel pour pouvoir renvoyer directement le DTO à jour
+    // (le contrôleur ne refait plus un findById derrière -> 1 aller-retour BDD en moins).
+    @Transactional
     public FilmDto updateFilm(long id, FilmDto body){
-        Film film = repository.findById(id);
-        if (film == null) throw new FilmNotFoundException();
+        Film film = repository.findAvecActeursById(id).orElseThrow(FilmNotFoundException::new);
         film.setTitre(body.titre());
         film.setDateSortie(body.dateSortie());
         film.setRealisateur(body.realisateur());
@@ -49,23 +50,22 @@ public class FilmService {
         repository.delete(film);
     }
 
-    @Transactional 
-    public List<FilmDto> findAll(){
-        return repository.findAll().stream().map(FilmMapper::toDto).toList();
+    // Éco-conception : avant, findAll() chargeait TOUS les films puis, pour chacun,
+    // une requête de plus pour ses acteurs (problème N+1). Maintenant : une page
+    // de DTO légers (1 requête de données + 1 requête de comptage), sans acteurs.
+    // readOnly = true : Hibernate ne garde pas de copie des entités pour le dirty checking.
+    @Transactional(readOnly = true)
+    public Page<FilmResumeDto> findAll(Pageable pageable){
+        return repository.findAllResumes(pageable);
     }
 
-    @Transactional 
+    // Éco-conception : film + acteurs en une seule requête (EntityGraph) au lieu de 2.
+    @Transactional(readOnly = true)
     public FilmDto findById(long id){
-        Film film = repository.findById(id);
-        if (film == null) throw new FilmNotFoundException();
+        Film film = repository.findAvecActeursById(id).orElseThrow(FilmNotFoundException::new);
         return FilmMapper.toDto(film);
     }
     
-    public List<ActeurDto> findActeursByFilmId(long id){
-        long searchId = ObjectUtils.isEmpty(id) ? 0 : id;
-        return repository.findActeursByFilmId(searchId).stream().map(ActeurMapper::toDto).toList();
-    }
-
     @Transactional
     public void addActeurInFilm(long idFilm, long idActeur) {
         Film film = repository.findById(idFilm);
@@ -83,4 +83,4 @@ public class FilmService {
         film.getActeurs().remove(acteur);
         repository.save(film);  
     }
-}
+}

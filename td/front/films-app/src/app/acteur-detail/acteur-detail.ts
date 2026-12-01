@@ -21,22 +21,17 @@ export class ActeurDetail {
   erreur = signal<string>('');
 
   constructor() {
+    // Éco-conception : un seul appel HTTP (/acteurs/{id}/details)
+    // au lieu de deux (getById + getFilmsByActeurId).
     effect(() => {
-      this.service.getFilmsByActeurId(this.acteurId()).subscribe({
-        next: (f) => {
-          this.films.set(f);
+      this.service.getDetails(this.acteurId()).subscribe({
+        next: (a) => {
+          this.acteurNom.set(a.nom);
+          this.films.set(a.films ?? []);
           this.erreur.set('');
         },
         error: (e) => {
           this.erreur.set(e.status === 404 ? "Acteur introuvable" : "Erreur serveur");
-        }
-      });
-
-      this.service.getById(this.acteurId()).subscribe({
-        next: (a) => {
-          if (a && a.nom) {
-            this.acteurNom.set(a.nom);
-          }
         }
       });
     });

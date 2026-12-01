@@ -1,0 +1,38 @@
+spring:
+  datasource:
+    url: jdbc:postgresql://localhost:5433/film-db
+    username: postgres
+    password: 16062004
+
+  jpa:
+    hibernate:
+      ddl-auto: create-drop
+    # Éco-conception : afficher chaque requête SQL coûte du CPU et des écritures.
+    # Remettre à true seulement pour démontrer/déboguer (ex. compter les requêtes).
+    show-sql: false
+    open-in-view: false
+    defer-datasource-initialization: true
+    properties:
+      hibernate:
+        # Éco-conception : filet de sécurité anti N+1. Si une collection paresseuse
+        # est quand même parcourue, Hibernate la charge par lots de 20 (1 requête
+        # pour 20 films au lieu de 20 requêtes).
+        default_batch_fetch_size: 20
+
+  data:
+    web:
+      pageable:
+        # Éco-conception : un client ne peut pas demander plus de 100 éléments d'un coup.
+        max-page-size: 100
+
+  sql:
+    init:
+      mode: always
+
+server:
+  # Éco-conception : compression gzip des réponses JSON de plus de 1 Ko
+  # (≈ 70 à 90 % d'octets en moins sur le réseau pour les listes).
+  compression:
+    enabled: true
+    mime-types: application/json
+    min-response-size: 1024

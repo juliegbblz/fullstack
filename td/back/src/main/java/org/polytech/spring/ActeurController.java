@@ -1,8 +1,11 @@
 package org.polytech.spring;
 
 import java.net.URI;
-import java.util.List;
 
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
+import org.springframework.data.web.PageableDefault;
+import org.springframework.data.web.PagedModel;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -22,9 +25,11 @@ public class ActeurController {
         service = s;
     }
 
+    // Éco-conception : liste paginée (?page=0&size=10&sort=nom,asc).
     @GetMapping("/acteurs")
-    public List<ActeurDto> findAll() {
-        return service.findAll();
+    public PagedModel<ActeurDto> findAll(
+            @PageableDefault(size = 20, sort = "nom", direction = Sort.Direction.ASC) Pageable pageable) {
+        return new PagedModel<>(service.findAll(pageable));
     }
 
     @GetMapping("/acteurs/{id}")
@@ -32,9 +37,13 @@ public class ActeurController {
         return service.findById(id);
     }
 
-    @GetMapping ("/acteurs/{id}/films")
-    public List<FilmDto> findFilmsByActeurId(@PathVariable("id") long id) {
-        return service.findFilmsByActeurId(id);
+    // Sobriété fonctionnelle (cours 2, règle des 5R « Refuser / Réduire ») :
+    // GET /acteurs/{id}/films est supprimé, le front utilise /acteurs/{id}/details.
+
+    // Éco-conception : acteur + films en un seul appel HTTP et une seule requête SQL.
+    @GetMapping("/acteurs/{id}/details")
+    public ActeurAvecFilmsDto findActeurAvecFilms(@PathVariable("id") long id) {
+        return service.findAvecFilms(id);
     }
 
     @PostMapping("/acteurs") //creation
@@ -48,8 +57,8 @@ public class ActeurController {
 
     @PutMapping("/acteurs/{id}") //modif
     public ActeurDto updateActeur(@PathVariable("id") long id, @RequestBody ActeurDto body) {
-        service.updateActeur(id, body);
-        return service.findById(id);
+        // Éco-conception : pas de 2e lecture en base après la mise à jour.
+        return service.updateActeur(id, body);
     }
 
     @DeleteMapping("/acteurs/{id}")
@@ -58,4 +67,4 @@ public class ActeurController {
         service.removeActeur(id);
         return ResponseEntity.noContent().build();
     }
-}
+}

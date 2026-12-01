@@ -1,0 +1,50 @@
+### Liste des acteurs (paginée, 20 par défaut)
+GET http://localhost:8080/acteurs
+Accept: application/json
+
+### Liste des acteurs : 1re page de 10, triée par nom
+GET http://localhost:8080/acteurs?page=0&size=10&sort=nom,asc
+Accept: application/json
+
+### Acteur identifié par son identifiant
+GET http://localhost:8080/acteurs/1
+Accept: application/json
+
+### Film d'un acteur identifié par son identifiant
+GET http://localhost:8080/acteurs/1/films
+Accept: application/json
+
+### Acteur avec ses films en un seul appel
+GET http://localhost:8080/acteurs/1/details
+Accept: application/json
+
+### Création — réponse attendue : 201 Created avec en-tête Location
+POST http://localhost:8080/acteurs
+Content-Type: application/json
+
+{
+  "nom": "Julie Zilberberg"
+}
+
+### Création invalide — réponse attendue : 400 au format ProblemDetail
+POST http://localhost:8080/acteurs  
+Content-Type: application/json
+
+{
+
+}
+
+### Mise à jour
+PUT http://localhost:8080/acteurs/1
+Content-Type: application/json
+
+{
+  "nom": "Arthur Saltel"
+}
+
+### Suppression — réponse attendue : 204 No Content
+DELETE http://localhost:8080/acteurs/1
+
+### Identifiant inconnu — réponse attendue : 404 au format ProblemDetail
+GET http://localhost:8080/acteurs/9999
+Accept: application/json

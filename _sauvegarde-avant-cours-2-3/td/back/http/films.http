@@ -1,0 +1,58 @@
+### Liste des films (paginée, 20 par défaut)
+GET http://localhost:8080/films
+Accept: application/json
+
+### Liste des films : 2e page de 5, triée par date de sortie décroissante
+GET http://localhost:8080/films?page=1&size=5&sort=dateSortie,desc
+Accept: application/json
+
+### Film identifié par son identifiant
+GET http://localhost:8080/films/1
+Accept: application/json
+
+### Création — réponse attendue : 201 Created avec en-tête Location
+POST http://localhost:8080/films
+Content-Type: application/json
+
+{
+  "titre": "Blade Runner 2",
+  "realisateur": "Ridley Scott",
+  "dateSortie": "1982-06-25",
+  "genre": "SCIENCE_FICTION"
+}
+
+### Création invalide — réponse attendue : 400 au format ProblemDetail
+POST http://localhost:8080/films
+Content-Type: application/json
+
+{
+  "realisateur": "Sans titre"
+}
+
+### Mise à jour
+PUT http://localhost:8080/films/1
+Content-Type: application/json
+
+{
+  "titre": "Blade Runner",
+  "realisateur": "Ridley Scott",
+  "dateSortie": "1982-06-25",
+  "genre": "SCIENCE_FICTION"
+}
+
+### Suppression — réponse attendue : 204 No Content
+DELETE http://localhost:8080/films/1
+
+### Identifiant inconnu — réponse attendue : 404 au format ProblemDetail
+GET http://localhost:8080/films/9999
+Accept: application/json
+
+### Acteurs du film
+GET http://localhost:8080/films/1/acteurs
+Accept: application/json
+
+### Ajouter un acteur à un film — réponse attendue : 204 No Content
+POST http://localhost:8080/films/2/acteurs/1
+
+### Suppression — réponse attendue : 204 No Content
+DELETE http://localhost:8080/films/1/acteurs/1

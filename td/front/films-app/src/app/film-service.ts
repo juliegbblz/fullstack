@@ -1,7 +1,8 @@
 import { Service, inject } from '@angular/core';
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpParams } from '@angular/common/http';
 import { catchError, Observable, throwError } from 'rxjs';
-import { Film } from './film.model'; // Assurez-vous que le chemin correspond à votre interface
+import { Film } from './film.model';
+import { Page } from './page.model';
 
 @Service()
 export class FilmService {
@@ -9,8 +10,10 @@ export class FilmService {
   
   private url = '/api/films';
 
-  getAll(): Observable<Film[]> {
-    return this.http.get<Film[]>(this.url);
+  // Éco-conception : on ne demande qu'une page de films à la fois
+  getPage(page: number, size: number): Observable<Page<Film>> {
+    const params = new HttpParams().set('page', page).set('size', size);
+    return this.http.get<Page<Film>>(this.url, { params });
   }
 
   getById(id: number): Observable<Film> {

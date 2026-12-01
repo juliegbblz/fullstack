@@ -1,0 +1,28 @@
+# Profil "mesure" (cours 2 « Observer » et cours 3 « Éprouver »).
+# À activer seulement pendant les tests : mesurer consomme aussi des ressources.
+# Lancement (PowerShell) :
+#   $env:DB_PASSWORD="..."; $env:SPRING_PROFILES_ACTIVE="mesure"; ./gradlew bootRun
+spring:
+  jpa:
+    properties:
+      hibernate:
+        # Hibernate compte les requêtes SQL de chaque requête HTTP et l'écrit
+        # dans la console (« N JDBC statements executed »).
+        generate_statistics: true
+  sql:
+    init:
+      # Cours 3 « volume de données » : on ajoute 10 000 films, 2 000 acteurs
+      # et 50 000 liens film-acteur pour voir comment l'appli tient la charge.
+      data-locations: classpath:data.sql, classpath:volume.sql
+
+management:
+  endpoints:
+    web:
+      exposure:
+        # /actuator/metrics/http.server.requests : nombre d'appels et temps de réponse
+        # /actuator/metrics/jvm.memory.used, process.cpu.usage, hikaricp.connections.active
+        include: health, metrics
+
+logging:
+  level:
+    org.hibernate.engine.internal.StatisticalLoggingSessionEventListener: info

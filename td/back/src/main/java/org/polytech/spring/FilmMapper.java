@@ -15,7 +15,19 @@ public final class FilmMapper {
                 .map(ActeurMapper::toDto)
                 .collect(Collectors.toSet())
         );
-}
+    }
+
+    // Éco-conception : version légère, ne touche pas à la collection "acteurs"
+    // (donc ne déclenche aucune requête SQL supplémentaire).
+    public static FilmResumeDto toResume(Film f){
+        return new FilmResumeDto(
+            f.getId(),
+            f.getTitre(),
+            f.getRealisateur(),
+            f.getDateSortie(),
+            f.getGenre()
+        );
+    }
 
     public static Film toEntity (FilmCreationDto d){
         Film f = new Film();
@@ -24,8 +36,6 @@ public final class FilmMapper {
         f.setDateSortie(d.dateSortie());
         f.setGenre(d.genre());
         return f;
-
-
     }
     
 }

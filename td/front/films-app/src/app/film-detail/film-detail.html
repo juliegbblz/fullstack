@@ -15,7 +15,7 @@
       @for (acteur of f.acteurs; track acteur.id) {
         <li>
           {{ acteur.nom }} 
-          <button (click)="dissocier(acteur.id)" style="color: red; margin-left: 10px;">Retirer</button>
+          <button (click)="dissocier(acteur.id)" [attr.aria-label]="'Retirer ' + acteur.nom" style="margin-left: 10px;">Retirer</button>
         </li>
       } @empty {
         <li>Aucun acteur enregistré pour ce film.</li>
@@ -25,7 +25,9 @@
     <hr>
     <h3>Ajouter un acteur</h3>
     <div style="display: flex; gap: 10px; align-items: center; margin-bottom: 20px;">
-      <select [ngModel]="acteurSelectionne()" (ngModelChange)="acteurSelectionne.set($event)">
+      <!-- Accessibilité (cours 2, 2e pilier) : un label relié au menu déroulant -->
+      <label for="acteur-select">Acteur :</label>
+      <select id="acteur-select" [ngModel]="acteurSelectionne()" (ngModelChange)="acteurSelectionne.set($event)">
         <option [ngValue]="null">-- Choisir un acteur --</option>
         @for (a of tousLesActeurs(); track a.id) {
           <option [ngValue]="a.id">{{ a.nom }}</option>
@@ -36,6 +38,7 @@
     </div>
 
     <br>
+    <button [routerLink]="['/films', f.id, 'modifier']">Modifier</button>
     <button routerLink="/films">Retour à la liste</button>
   </div>
 }
